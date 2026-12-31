@@ -2079,3 +2079,326 @@ body[data-generating="true"] #mes_impersonate {
     background-color: rgba(255, 255, 255, 0.5) !important;
     background-color: color-mix(in srgb, var(--dn-a-hot) 65%, #ffffff) !important;
 }
+
+/* =====================================================================
+   1.3.4 — АНИМАЦИИ UI
+   1) перф: без backdrop-filter на плотных плашках, без background-position
+      в вечных анимациях, без box-shadow в keyframes;
+   2) свечение краёв, squash & stretch, морфинг подсказки, веер режимов,
+      blur-перетекание иконок, поиск → строка, кольцо → галочка;
+   3) единый prefers-reduced-motion.
+   ===================================================================== */
+
+/* ---------- P1: снимаем дорогие фильтры (заливки и так 0.9–0.98) ---------- */
+#chat .mes_block,
+#send_form,
+#top-bar,
+.dnm-head,
+.dnm-list,
+#chat {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+#send_form { background-color: rgba(9, 10, 15, 0.9) !important; }
+#top-bar { background: rgba(10, 11, 16, 0.96) !important; }
+.dnm-head { background: rgba(12, 12, 16, 0.96) !important; }
+.dnm-list { background: rgba(12, 12, 16, 0.98) !important; }
+
+/* dnmBreathe (box-shadow в keyframes) больше не крутится на панели ввода */
+#send_form { animation: none !important; }
+
+/* свечение краёв панели ввода во время генерации: слой + opacity-пульс */
+#form_sheld::before {
+    content: '' !important;
+    position: absolute !important;
+    inset: -5px !important;
+    border-radius: 16px !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--dn-a) 55%, transparent),
+        0 0 30px -6px color-mix(in srgb, var(--dn-a-hot) 75%, transparent) !important;
+    opacity: 0 !important;
+    transition: opacity 0.3s ease !important;
+}
+body[data-generating="true"] #form_sheld::before {
+    opacity: 1 !important;
+    animation: dnmGlowPulse 2.6s ease-in-out infinite !important;
+}
+@keyframes dnmGlowPulse {
+    0%, 100% { opacity: 0.4; }
+    50%      { opacity: 1; }
+}
+
+/* dnmDrift: было background-position, стало transform */
+#send_form::before {
+    background-size: 100% 100%, 100% 100% !important;
+    animation: dnmDriftX 16s ease-in-out infinite alternate !important;
+}
+@keyframes dnmDriftX {
+    from { transform: translate3d(-4%, 0, 0) scale(1.08); }
+    to   { transform: translate3d(4%, 0, 0) scale(1.08); }
+}
+
+/* dnmSweep на верхней панели: тоже transform */
+#top-bar::before {
+    left: 0 !important;
+    right: 0 !important;
+    background-size: 26% 100% !important;
+    animation: dnmSweepX 10s linear infinite !important;
+}
+@keyframes dnmSweepX {
+    0%   { transform: translate3d(-100%, 0, 0); }
+    100% { transform: translate3d(100%, 0, 0); }
+}
+
+/* пылинки: will-change на 26 элементах не нужен */
+#dnm-dust i { will-change: auto !important; }
+
+/* чекбоксы: было transition: all */
+input[type="checkbox"] {
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+/* ---------- 2. squash & stretch ---------- */
+#send_but::after,
+#mes_stop::after,
+#extensionsMenuButton::after,
+#options_button::after,
+#qr_button::after {
+    transition: transform 0.22s cubic-bezier(.34, 1.56, .64, 1), color 0.2s ease, opacity 0.2s ease !important;
+}
+#send_but:active::after,
+#extensionsMenuButton:active::after,
+#options_button:active::after,
+#qr_button:active::after {
+    transform: translate(-50%, -50%) scale(0.82, 0.92) !important;
+    transition-duration: 90ms !important;
+}
+#mes_stop:active::after {
+    transform: translate(-50%, -50%) scale(0.82, 0.92) !important;
+    transition-duration: 90ms !important;
+}
+.dnm-head {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.22s cubic-bezier(.34, 1.56, .64, 1) !important;
+}
+.dnm-head:active { transform: scale(0.96) !important; transition-duration: 90ms !important; }
+.dnm-btn {
+    transition: background 0.15s ease, transform 0.22s cubic-bezier(.34, 1.56, .64, 1) !important;
+}
+.dnm-btn:active { transform: scale(0.97) !important; transition-duration: 90ms !important; }
+
+/* ---------- 3. морфинг подсказки ввода ---------- */
+#nonQRFormItems::before {
+    content: var(--dn-hint, "Скажи это в темноте...  ✖") !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    font-family: var(--dn-name-font) !important;
+    font-style: italic !important;
+    color: color-mix(in srgb, var(--dn-a) 70%, transparent) !important;
+    font-size: 15px !important;
+    pointer-events: none !important;
+    z-index: 3 !important;
+    text-shadow: 0 0 8px rgba(0, 0, 0, 0.9) !important;
+    white-space: nowrap !important;
+    opacity: 1 !important;
+    filter: blur(0) !important;
+    transition: opacity 0.24s ease, filter 0.24s ease, transform 0.3s cubic-bezier(.22, 1, .36, 1) !important;
+}
+#nonQRFormItems:has(#send_textarea:not(:placeholder-shown))::before {
+    opacity: 0 !important;
+    filter: blur(5px) !important;
+    transform: translate(-50%, -50%) translateY(-9px) !important;
+}
+
+/* ---------- 4. веер режимов ---------- */
+.dnm-list {
+    position: absolute !important;
+    top: calc(100% + 6px) !important;
+    right: 0 !important;
+    min-width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    transform: translateY(-6px) scale(0.97) !important;
+    transform-origin: top right !important;
+    pointer-events: none !important;
+    transition: opacity 0.18s ease, transform 0.22s cubic-bezier(.22, 1, .36, 1), visibility 0s linear 0.22s !important;
+}
+#dnm-panel.dnm-open .dnm-list {
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+    transition: opacity 0.2s ease, transform 0.24s cubic-bezier(.34, 1.56, .64, 1), visibility 0s !important;
+}
+.dnm-btn {
+    opacity: 0 !important;
+    transform: translateY(-5px) !important;
+    transition: opacity 0.16s ease, transform 0.2s ease, background 0.15s ease !important;
+    transition-delay: calc(var(--i, 0) * 26ms) !important;
+}
+#dnm-panel.dnm-open .dnm-btn {
+    opacity: 1 !important;
+    transform: none !important;
+}
+#dnm-panel.dnm-open .dnm-btn:active { transform: scale(0.97) !important; }
+.dnm-caret {
+    transition: transform 0.24s cubic-bezier(.22, 1, .36, 1) !important;
+}
+#dnm-panel.dnm-open .dnm-caret { transform: rotate(180deg) !important; }
+
+/* ---------- 5. blur-перетекание иконок дроверов ---------- */
+body[data-dn-mode] #leftNavDrawerIcon::before,
+body[data-dn-mode] #rightNavDrawerIcon::before,
+body[data-dn-mode] #sys-settings-button .drawer-icon::before,
+body[data-dn-mode] #advanced-formatting-button .drawer-icon::before,
+body[data-dn-mode] #WI-SP-button .drawer-icon::before,
+body[data-dn-mode] #user-settings-button .drawer-icon::before,
+body[data-dn-mode] #backgrounds-button .drawer-icon::before,
+body[data-dn-mode] #extensions-settings-button .drawer-icon::before,
+body[data-dn-mode] #persona-management-button .drawer-icon::before {
+    transition: opacity 0.2s ease, filter 0.24s ease, transform 0.24s cubic-bezier(.34, 1.56, .64, 1) !important;
+}
+body[data-dn-mode] #leftNavDrawerIcon.openIcon::before,
+body[data-dn-mode] #rightNavDrawerIcon.openIcon::before,
+body[data-dn-mode] #sys-settings-button .drawer-icon.openIcon::before,
+body[data-dn-mode] #advanced-formatting-button .drawer-icon.openIcon::before,
+body[data-dn-mode] #WI-SP-button .drawer-icon.openIcon::before,
+body[data-dn-mode] #user-settings-button .drawer-icon.openIcon::before,
+body[data-dn-mode] #backgrounds-button .drawer-icon.openIcon::before,
+body[data-dn-mode] #extensions-settings-button .drawer-icon.openIcon::before,
+body[data-dn-mode] #persona-management-button .drawer-icon.openIcon::before {
+    opacity: 1 !important;
+    transform: scale(1.08) !important;
+    filter: brightness(1.45) drop-shadow(0 0 10px color-mix(in srgb, var(--dn-a) 90%, transparent)) !important;
+}
+
+/* ---------- 6. поиск → строка (правое меню ST) ---------- */
+#rm_button_search {
+    transition: transform 0.22s cubic-bezier(.34, 1.56, .64, 1), color 0.2s ease !important;
+}
+#rm_button_search.active {
+    color: var(--dn-a-hot) !important;
+    transform: scale(0.92) !important;
+}
+#form_character_search_form {
+    transform-origin: right center !important;
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.24s ease, transform 0.26s cubic-bezier(.22, 1, .36, 1), display 0.26s allow-discrete;
+}
+@starting-style {
+    #form_character_search_form {
+        opacity: 0;
+        transform: translateX(16px) scaleX(0.9);
+    }
+}
+#character_search_bar {
+    background-color: rgba(0, 0, 0, 0.35) !important;
+    border: 1px solid color-mix(in srgb, var(--dn-a) 30%, transparent) !important;
+    border-radius: 6px !important;
+    color: var(--dn-ink) !important;
+    color-scheme: dark;
+}
+
+/* ---------- 7. кольцо → галочка у лоадера ---------- */
+#load-spinner {
+    position: relative !important;
+    transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease !important;
+}
+#load-spinner::after {
+    content: '' !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: 10px !important;
+    height: 18px !important;
+    margin: -12px 0 0 -6px !important;
+    border-right: 3px solid #8fe3a8 !important;
+    border-bottom: 3px solid #8fe3a8 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    transform: rotate(45deg) scale(0) !important;
+    opacity: 0 !important;
+    animation: none !important;
+    transition: opacity 0.16s ease, transform 0.26s cubic-bezier(.34, 1.56, .64, 1) !important;
+}
+#loader[style*="blur"] #load-spinner::before {
+    animation: none !important;
+    border-color: #8fe3a8 !important;
+}
+#loader[style*="blur"] #load-spinner::after {
+    opacity: 1 !important;
+    transform: rotate(45deg) scale(1) !important;
+}
+
+/* ---------- доступность и мелочи ---------- */
+.dnm-btn:focus-visible,
+.dnm-head:focus-visible {
+    outline: 2px solid var(--dn-a-hot) !important;
+    outline-offset: 2px !important;
+}
+#dnm-panel {
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+}
+@media (max-width: 720px) {
+    #dnm-panel { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+@media (max-width: 1000px) {
+    #dnm-panel { bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* Tavern Flow: карточки в content-visibility не должны прыгать по высоте */
+body.tavern-flow-on #chat > .mes {
+    contain-intrinsic-size: auto 520px;
+}
+
+/* ---------- единый reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    #bg_custom::before,
+    body::before,
+    body::after,
+    #top-bar::before,
+    #send_form,
+    #send_form::before,
+    #send_form::after,
+    #form_sheld::before,
+    #send_but::after,
+    #mes_stop::before,
+    #mes_stop::after,
+    #chat .mes:last-child,
+    .mes_block .ch_name::before,
+    #load-spinner,
+    #load-spinner::before,
+    #load-spinner::after,
+    #dnm-dust i,
+    .dnm-list,
+    .dnm-btn,
+    .dnm-caret,
+    #rm_button_search,
+    #form_character_search_form,
+    body[data-dn-mode] #leftNavDrawerIcon::before,
+    body[data-dn-mode] #rightNavDrawerIcon::before,
+    body[data-dn-mode] .drawer-icon::before {
+        animation: none !important;
+        transition: none !important;
+    }
+    .dnm-btn {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+    #nonQRFormItems::before {
+        transition: none !important;
+    }
+    #nonQRFormItems:has(#send_textarea:not(:placeholder-shown))::before {
+        opacity: 0 !important;
+        filter: none !important;
+        transform: translate(-50%, -50%) !important;
+    }
+    #dnm-dust { display: none !important; }
+}

@@ -5,7 +5,7 @@
 **Шесть книжных режимов для SillyTavern по серии «Ночь Дьявола» Пенелопы Дуглас.**
 Один движок на переменных — переключение на лету, без перезагрузки и без правки кода.
 
-[![Version](https://img.shields.io/badge/version-1.3.1-c1121f?style=flat-square)](https://github.com/satsvi97/devils-night-modes/releases)
+[![Version](https://img.shields.io/badge/version-1.3.4-c1121f?style=flat-square)](https://github.com/satsvi97/devils-night-modes/releases)
 [![License](https://img.shields.io/badge/license-MIT-8b8b8b?style=flat-square)](LICENSE)
 [![SillyTavern](https://img.shields.io/badge/SillyTavern-1.12%2B-4b6a88?style=flat-square)](https://github.com/SillyTavern/SillyTavern)
 [![Languages](https://img.shields.io/badge/языки-RU%20%7C%20EN%20%7C%20UK%20%7C%20SV-e0a15e?style=flat-square)](#языки)
@@ -136,6 +136,13 @@ backgrounds/
 | `sv` | Svenska |
 
 Выбор запоминается в настройках.
+
+## Что нового в 1.3.4
+
+- **Легче:** с плотных плашек убран `backdrop-filter`, вечные анимации переведены с `background-position` на `transform`, у чекбоксов больше нет `transition: all`.
+- **Живее:** свечение краёв панели ввода во время генерации, squash & stretch у кнопок, подсказка-цитата уходит в blur при вводе, режимы раскрываются веером, иконки дроверов перетекают blur'ом.
+- **Понятнее:** кольцо лоадера превращается в галочку, поиск персонажей раскрывается строкой, в панели режимов подсвечен текущий и работает `aria-expanded`.
+- **Смена режима** идёт через View Transition с blur-перетеканием сцены (где браузер умеет), при `prefers-reduced-motion` — мгновенно.
 
 ## Если что-то не так
 
